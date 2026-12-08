@@ -1,16 +1,51 @@
-# Görev Takip – Flask Demo Uygulaması
+# Görev Akışı – Flask Demo Uygulaması
 
 Web Programlama dersi **Ödev 2 – Web Technology Presentation** için hazırlanan, Flask'ın temel özelliklerini kullanan küçük bir görev takip uygulaması.
+
+## Görev Akışı arayüzü
+
+Türkçe tanıtım sitesi ve görev paneli `frontend/` klasöründedir. `frontend/src/components/landing` tanıtım bölümlerini, `frontend/src/components/tasks` panel bileşenlerini, `frontend/src/pages` ekranları, `frontend/src/lib` ise görev modeli ve API bağlantısını içerir.
+
+Teslim paketi derlenmiş arayüzü içerir. Depoyu GitHub’dan klonladıysanız önce aşağıdaki React derleme adımlarını uygulayın. Windows PowerShell’de proje kökünden Flask’ı başlatın.
+
+```powershell
+cd src
+python -m venv .venv
+$gorevAkisiPython = if (Test-Path '.\.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' } else { '.\.venv\bin\python.exe' }
+& $gorevAkisiPython -m pip install -r requirements.txt
+& $gorevAkisiPython -m flask --app run run
+```
+
+[Görev Akışı’nı açın](http://127.0.0.1:5000). **Demoyu aç** tarayıcıya kayıt yapan örnek görev panelini açar. **Hesap oluştur** ve **Giriş yap** işlemleri Flask oturumu ve mevcut SQLite veritabanıyla çalışır. [Flask sunum sayfası](http://127.0.0.1:5000/flask-demo) ve eski görev yolları da kullanılabilir.
+
+React arayüzünü derlemek için Node.js 22.12+ ile proje kökünden çalıştırın.
+
+```powershell
+cd src/frontend
+npm ci
+npm run build
+```
+
+Geliştirme sırasında Flask çalışırken `npm run dev` ile frontend’i açabilirsiniz. Vite, API isteklerini Flask’ın 5000 numaralı yerel portuna iletir.
 
 ## Senaryo
 
 1. Kullanıcı **kayıt olur** ve **giriş yapar** (session).
 2. Görev **ekler**: başlık, açıklama, öncelik, son tarih.
-3. Görevlerini **listeler**, duruma göre **filtreler** ve başlıkta **arar**.
-4. Görevi **düzenler**, **tamamlandı** olarak işaretler veya **siler**.
+3. Görevlerini **listeler**, duruma göre **filtreler** ve başlıkta ya da açıklamada **arar**.
+4. Görevi **düzenler**, **tamamlandı** olarak işaretler veya **siler**. Başarıyla kaydedilen tamamlanma işlemi, baloncuk animasyonuyla görünür.
 5. Son tarihi geçen görevler kırmızıyla **"Gecikti!"** olarak görünür.
 6. Aynı veriye **JSON API** üzerinden de ulaşılabilir (`/api/tasks`, `/api/stats`).
 7. Olmayan bir sayfa veya başkasına ait bir görev açılmaya çalışılırsa **özel hata sayfası** görünür.
+
+## Beş dakikalık sunum demosu
+
+Sunumdan önce Flask’ı başlatın. Örnek kullanıcı ve gecikmiş görevler için aynı Python ortamında `python -m flask --app run seed-demo` komutunu çalıştırın. Örnek hesabın kullanıcı adı `demo`, şifresi `demo123`.
+
+1. **İlk dakika.** `/giris` üzerinden örnek hesapla oturum açın. `/panel` ekranında açık ve geciken görevleri gösterin.
+2. **İkinci dakika.** Önceliği ve son tarihi olan bir görev ekleyin. Başlığa göre arayın ve tamamlayın. Tamamlananlar filtresinde görevi gösterin.
+3. **Üçüncü dakika.** `/tasks/` üzerinde aynı hesabın Jinja2 görev listesini açın. Bir görevi düzenleyin ve Flask’ın tek seferlik bildirimini gösterin.
+4. **Son iki dakika.** `/api/tasks` ve `/api/stats` yanıtlarını açın. `/tasks/999999/edit` ile 404 sayfasını gösterin. `create_app()` içinde giriş, görev ve API Blueprint’lerinin nerede kaydedildiğini gösterin.
 
 ## Kullanılan Flask özellikleri
 
@@ -46,7 +81,8 @@ src/
 │   │   └── api.py         # JSON API
 │   ├── templates/         # base.html, _macros.html, auth/, tasks/, errors/
 │   └── static/            # style.css, app.js (flash kapatma, silme onayı)
-├── tests/test_app.py      # 11 adet otomatik test
+├── frontend/              # React kaynak kodu ve derlenmiş arayüz
+├── tests/test_app.py      # 13 otomatik Flask testi
 ├── config.py              # Config ve TestConfig
 ├── run.py                 # Uygulamayı başlatır
 └── requirements.txt
@@ -100,15 +136,19 @@ Veritabanı (`gorevler.db`) uygulama ilk çalıştığında otomatik oluşturulu
 
 ## API
 
-Tüm uç noktalar giriş yapmış kullanıcı ister. Giriş yoksa `401` döner.
+Görev ve özet uç noktaları Flask oturumu gerektirir. Giriş yapılmadığında `401` döner.
 
 | Metot | Adres | Açıklama |
 |-------|-------|----------|
 | GET | `/api/tasks` | Kullanıcının tüm görevleri |
 | GET | `/api/tasks/<id>` | Tek görev |
-| POST | `/api/tasks` | JSON ile görev ekler: `{"title": "...", "priority": "high"}` |
+| POST | `/api/tasks` | Başlık, açıklama, öncelik ve isteğe bağlı son tarihle görev ekler |
+| PATCH | `/api/tasks/<id>` | Görev alanlarını veya tamamlanma durumunu günceller |
+| DELETE | `/api/tasks/<id>` | Görevi siler |
 | GET | `/api/stats` | Toplam / açık / tamamlanan / geciken sayıları |
+
+React arayüzü `GET /api/session` ile oturumu okur. Kayıt, giriş ve çıkış için sırasıyla `POST /api/auth/register`, `POST /api/auth/login` ve `POST /api/auth/logout` uç noktalarını kullanır.
 
 ## Not
 
-Bu projenin geliştirilmesinde, ders hocasının izniyle, yapay zekâ asistanından (Claude) destek alınmıştır.
+Ekip, ders hocasının izniyle Flask uygulamasını geliştirirken Claude’dan, React arayüzünü ve etkileşimlerini geliştirirken Lovable ve Codex’ten destek aldı.

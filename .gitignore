@@ -13,6 +13,10 @@ instance/
 # Ortam değişkenleri
 .env
 
+# React arayüzünün bağımlılıkları ve derleme çıktısı
+src/frontend/node_modules/
+src/frontend/dist/
+
 # Editör / işletim sistemi dosyaları
 .vscode/
 .idea/

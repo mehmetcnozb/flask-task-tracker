@@ -26,6 +26,11 @@ def get_own_task_or_404(task_id):
     return task
 
 
+def parse_due_date(value):
+    value = value.strip()
+    return datetime.strptime(value, "%Y-%m-%d").date() if value else None
+
+
 def read_task_form(form):
     """Formdan gelen veriyi okur ve kontrol eder.
 
@@ -46,12 +51,10 @@ def read_task_form(form):
     if data["priority"] not in Task.PRIORITIES:
         return data, "Geçersiz öncelik seçildi."
 
-    due = form.get("due_date", "").strip()
-    if due:
-        try:
-            data["due_date"] = datetime.strptime(due, "%Y-%m-%d").date()
-        except ValueError:
-            return data, "Tarih formatı hatalı."
+    try:
+        data["due_date"] = parse_due_date(form.get("due_date", ""))
+    except ValueError:
+        return data, "Tarih formatı hatalı."
 
     return data, None
 

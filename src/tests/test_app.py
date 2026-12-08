@@ -164,5 +164,49 @@ class AppTestCase(unittest.TestCase):
         self.assertIn("error", r.get_json())
 
 
+    def test_react_auth_shares_flask_session(self):
+        credentials = {"username": "deniz", "password": "ornek-sifre"}
+        r = self.client.post("/api/auth/register", json={
+            **credentials, "password2": credentials["password"],
+        })
+        self.assertEqual(r.status_code, 201)
+        self.assertIsNone(self.client.get("/api/session").get_json()["user"])
+
+        r = self.client.post("/api/auth/login", json=credentials)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json()["user"]["username"], "deniz")
+        self.assertEqual(self.client.get("/tasks/").status_code, 200)
+        self.assertEqual(self.client.post("/api/auth/logout", json={}).status_code, 204)
+        self.assertEqual(self.client.get("/api/tasks").status_code, 401)
+
+    def test_react_tasks_edit_only_requested_fields_and_check_ownership(self):
+        self.register()
+        self.login()
+        task = self.client.post("/api/tasks", json={
+            "title": "Sunumu hazırla", "priority": "high", "due_date": "2030-01-15",
+        }).get_json()
+        self.assertEqual(task["due_date"], "2030-01-15")
+        url = f"/api/tasks/{task['id']}"
+
+        self.assertEqual(self.client.patch(url, json={"title": " "}).status_code, 400)
+        r = self.client.patch(url, json={"is_done": True}).get_json()
+        self.assertTrue(r["is_done"])
+        self.assertEqual(r["title"], "Sunumu hazırla")
+        r = self.client.patch(url, json={"due_date": None, "title": "Sunumu bitir"}).get_json()
+        self.assertIsNone(r["due_date"])
+        self.assertTrue(r["is_done"])
+        self.assertEqual(r["title"], "Sunumu bitir")
+
+        self.client.get("/auth/logout")
+        self.register("veli")
+        self.login("veli")
+        self.assertEqual(self.client.patch(url, json={"is_done": False}).status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.get("/auth/logout")
+        self.login()
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get("/api/tasks").get_json(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,10 +2,12 @@
 
 > Bu dosya **çalışma planı ve ilerleme günlüğüdür**. Uygulamanın asıl README'si: [`src/README.md`](src/README.md)
 
+Görev Akışı’nın React arayüzünü çalıştırmak için [kurulum adımlarını](src/README.md#görev-akışı-arayüzü) izleyin.
+
 - **Ders:** Web Programlama
 - **Konu:** Flask (Konu No: 2) – https://flask.palletsprojects.com/
-- **Son teslim:** 9 Aralık, 23:59 (eDestek)
-- **Teslim dosyası:** `grupNo.zip` → içinde `Flask_Sunum.pptx` + `src/` klasörü
+- **Son teslim:** eDestek’te ilan edilen tarih ve saat
+- **Teslim dosyası:** `11.zip` dosyasının kökünde `Flask_Sunum.pptx` ve `src/` bulunur.
 
 ---
 
@@ -25,28 +27,19 @@
 8. **Jinja2:** `base.html` kalıtımı, `_macros.html` makroları, `tarih` ve `oncelik` filtreleri, context processor
 9. **CLI komutları:** `flask --app run seed-demo` (demo verisi) ve `reset-db`
 10. **CSS:** Sade ve mobil uyumlu tasarım
-11. **Testler:** 11 otomatik test yazıldı, **hepsi geçti** ✅
+11. **Testler:** 13 otomatik Flask testi.
 12. **Tarayıcıda denendi:** Giriş, liste, düzenleme, API ve 404 sayfası çalışıyor
 13. **README:** `src/README.md` (kurulum, çalıştırma, özellikler, API)
-14. **Sunum:** `Flask_Sunum.pptx` hazırlandı (14 slayt, konuşmacı notlarıyla)
+14. **Sunum:** `Flask_Sunum.pptx` 15 slayt ve konuşmacı notları içerir.
 
 ## 📋 Kalanlar (bizim yapacaklarımız)
 
-- [ ] Sunumdaki **grup numarası** ve **isimleri** doldur (1. slayt)
 - [ ] Slaytları grup üyeleri arasında paylaştır
 - [ ] Prova yap, süre tut (10 dk sunum + 5 dk demo)
-- [ ] Teslimden önce `src/gorevler.db` dosyasını sil (uygulama yeniden oluşturur)
-- [ ] `grupNo.zip` oluştur → `Flask_Sunum.pptx` + `src/` (`venv` klasörünü **koyma**)
+- [ ] GitHub deposunun görünürlüğünü Private yap
+- [ ] Google Docs konu listesinde Grup 11 için Flask’ın konu numarasının 2 olarak kayıtlı olduğunu doğrula
 - [ ] eDestek'e yükle (grupta tek kişi yükler)
 
 ## 🎬 Demo akışı (5 dk)
 
-1. `flask --app run seed-demo`, ardından `python run.py`
-2. Ana sayfa → kullanılan özellikler listesi
-3. Yeni kullanıcı **kayıt ol**, sonra **giriş yap** (flash mesajı)
-4. Görev **ekle** → boş başlıkla dene (hata mesajı)
-5. **Filtrele** (Açık / Tamamlanan) ve **ara**
-6. **Düzenle**, **tamamla**, **sil**
-7. `demo / demo123` ile gir → kırmızı "Gecikti!" görevi
-8. `/api/tasks` ve `/api/stats` → JSON
-9. `/tasks/999/edit` → özel 404 sayfası
+[Beş dakikalık sunum demosu](src/README.md#beş-dakikalık-sunum-demosu)

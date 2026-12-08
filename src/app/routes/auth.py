@@ -7,6 +7,7 @@ değiştiremez.
 from flask import (
     Blueprint, flash, g, redirect, render_template, request, session, url_for
 )
+from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
 from ..models import User
@@ -30,6 +31,35 @@ def is_safe_next(url):
     return bool(url) and url.startswith("/") and not url.startswith("//")
 
 
+def create_account(username, password, password2):
+    if not 3 <= len(username) <= 50:
+        return None, "Kullanıcı adı 3 ile 50 karakter arasında olmalı."
+    if len(password) < 6:
+        return None, "Şifre en az 6 karakter olmalı."
+    if password != password2:
+        return None, "Şifreler birbiriyle aynı değil."
+
+    user = User(username=username)
+    user.set_password(password)
+    db.session.add(user)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return None, f"'{username}' kullanıcı adı zaten alınmış."
+    return user, None
+
+
+def authenticate_account(username, password):
+    user = User.query.filter_by(username=username).first()
+    return user if user and user.check_password(password) else None
+
+
+def start_session(user):
+    session.clear()
+    session["user_id"] = user.id
+
+
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -37,23 +67,11 @@ def register():
         password = request.form.get("password", "")
         password2 = request.form.get("password2", "")
 
-        error = None
-        if len(username) < 3:
-            error = "Kullanıcı adı en az 3 karakter olmalı."
-        elif len(password) < 6:
-            error = "Şifre en az 6 karakter olmalı."
-        elif password != password2:
-            error = "Şifreler birbiriyle aynı değil."
-        elif User.query.filter_by(username=username).first():
-            error = f"'{username}' kullanıcı adı zaten alınmış."
+        _, error = create_account(username, password, password2)
 
         if error:
             flash(error, "danger")
         else:
-            user = User(username=username)
-            user.set_password(password)
-            db.session.add(user)
-            db.session.commit()
             flash("Kayıt başarılı! Şimdi giriş yapabilirsiniz.", "success")
             return redirect(url_for("auth.login"))
 
@@ -65,13 +83,12 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        user = User.query.filter_by(username=username).first()
+        user = authenticate_account(username, password)
 
-        if user is None or not user.check_password(password):
+        if user is None:
             flash("Kullanıcı adı veya şifre hatalı.", "danger")
         else:
-            session.clear()
-            session["user_id"] = user.id
+            start_session(user)
             flash(f"Hoş geldin, {user.username}!", "success")
 
             next_url = request.args.get("next")
