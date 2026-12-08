@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input_field %}
+{% block title %}Kayıt ol{% endblock %}
+{% block public_header %}{% endblock %}
+
+{% block content %}
+<div class="auth">
+  {% include "auth/_aside.html" %}
+
+  <section class="auth-panel">
+    <div class="auth-box">
+      <h1>Hesap oluştur</h1>
+      <p class="muted">Bir dakikadan kısa sürer.</p>
+
+      <form method="post" class="stack">
+        {{ input_field("username", "Kullanıcı adı", value=request.form.get("username", ""),
+                       required=true, autofocus=true, placeholder="En az 3 karakter") }}
+        {{ input_field("password", "Şifre", type="password", required=true, placeholder="En az 6 karakter") }}
+        {{ input_field("password2", "Şifre (tekrar)", type="password", required=true) }}
+        <button class="btn btn-primary btn-block" type="submit">Kayıt ol</button>
+      </form>
+
+      <p class="auth-switch">Zaten hesabın var mı? <a href="{{ url_for('auth.login') }}">Giriş yap</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

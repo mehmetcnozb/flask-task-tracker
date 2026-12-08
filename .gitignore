@@ -1,0 +1,22 @@
+# Sanal ortam
+venv/
+.venv/
+
+# Python önbellek dosyaları
+__pycache__/
+*.py[cod]
+
+# Yerel veritabanı (uygulama ilk çalıştığında yeniden oluşturulur)
+*.db
+instance/
+
+# Ortam değişkenleri
+.env
+
+# Editör / işletim sistemi dosyaları
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
+~$*.pptx

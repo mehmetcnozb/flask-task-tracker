@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Ana sayfa{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Basit bir görev yöneticisi</p>
+    <h1>Yapılacakları netleştir, teslim tarihlerini kaçırma.</h1>
+    <p class="lead">Görevlerini ekle, öncelik ver ve son tarihi yaklaşanları tek bakışta gör.
+       Bitirdiklerini işaretlemek tek tık.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Ücretsiz başla</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.login') }}">Hesabım var</a>
+    </div>
+  </div>
+
+  {# Sağ taraf: uygulamanın küçük bir önizlemesi (statik HTML) #}
+  <div class="hero-preview" aria-hidden="true">
+    <div class="preview-head">
+      <span>Bugün</span><span class="muted">3 görev</span>
+    </div>
+    <ul class="preview-list">
+      <li><i class="box"></i>Sunum provası <span class="pill pill-high"><i class="dot"></i>Yüksek</span></li>
+      <li><i class="box"></i>README'yi güncelle <span class="pill pill-medium"><i class="dot"></i>Orta</span></li>
+      <li class="done"><i class="box checked">{{ icon("check", 12) }}</i>Proje klasörünü oluştur</li>
+    </ul>
+    <div class="preview-progress"><span style="width: 34%"></span></div>
+  </div>
+</section>
+
+<section class="about">
+  <h2>Bu projede kullanılan Flask özellikleri</h2>
+  <div class="feature-grid">
+    {% for name, desc in [
+      ("Routing", "Dinamik URL, GET/POST, url_for"),
+      ("Jinja2", "Şablon kalıtımı, makro, filtre"),
+      ("Request / Response", "Form, redirect, jsonify"),
+      ("Session ve flash", "Giriş bilgisi ve bildirimler"),
+      ("Blueprint + factory", "main, auth, tasks, api"),
+      ("Hata yönetimi", "Özel 403, 404 ve 500 sayfaları"),
+      ("Eklenti + CLI", "Flask-SQLAlchemy, seed-demo"),
+    ] %}
+      <div class="feature">
+        <span class="feature-no">{{ "%02d" | format(loop.index) }}</span>
+        <strong>{{ name }}</strong>
+        <span class="muted">{{ desc }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

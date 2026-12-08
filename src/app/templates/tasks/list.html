@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_pill, due_chip %}
+{% block title %}Görevlerim{% endblock %}
+
+{% block content %}
+{% set acik = stats.toplam - stats.bitti %}
+{% set yuzde = ((stats.bitti / stats.toplam) * 100) | round | int if stats.toplam else 0 %}
+
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ today | uzun_tarih }}</p>
+    <h1>Merhaba, {{ g.user.username }}</h1>
+    <p class="muted">
+      {% if acik %}
+        {{ acik }} açık görevin var{% if stats.geciken %}, <span class="text-late">{{ stats.geciken }} tanesinin süresi geçti</span>{% endif %}.
+      {% elif stats.toplam %}
+        Tüm görevlerini bitirdin, tebrikler!
+      {% else %}
+        Henüz görev eklemedin.
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('tasks.create_task') }}">{{ icon("plus") }} Yeni görev</a>
+</header>
+
+<section class="summary">
+  <div class="summary-item"><span class="summary-num">{{ stats.toplam }}</span><span class="summary-label">Toplam</span></div>
+  <div class="summary-item"><span class="summary-num">{{ acik }}</span><span class="summary-label">Açık</span></div>
+  <div class="summary-item"><span class="summary-num {% if stats.geciken %}text-late{% endif %}">{{ stats.geciken }}</span><span class="summary-label">Geciken</span></div>
+  <div class="summary-progress">
+    <div class="progress-top"><span>Tamamlanma</span><strong>%{{ yuzde }}</strong></div>
+    <div class="progress"><span style="width: {{ yuzde }}%"></span></div>
+  </div>
+</section>
+
+<div class="toolbar">
+  <nav class="segmented" aria-label="Durum filtresi">
+    {% for key, label in status_filters.items() %}
+      <a class="{% if status == key %}active{% endif %}"
+         href="{{ url_for('tasks.list_tasks', durum=key, q=search or none) }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {# GET formu: değerler URL'ye ?durum=...&q=... olarak eklenir #}
+  <form class="search" method="get">
+    {{ icon("search", 16) }}
+    <input type="hidden" name="durum" value="{{ status }}">
+    <input type="search" name="q" placeholder="Görevlerde ara" value="{{ search }}" aria-label="Görevlerde ara">
+  </form>
+</div>
+
+<div class="panel">
+  {% if tasks %}
+    <ul class="tasks">
+      {% for task in tasks %}
+        <li class="task-row{% if task.is_done %} is-done{% endif %}{% if task.is_overdue %} is-overdue{% endif %}">
+          <form method="post" action="{{ url_for('tasks.toggle_task', task_id=task.id) }}">
+            <button class="checkbox" type="submit"
+                    title="{{ 'Tekrar aç' if task.is_done else 'Tamamlandı olarak işaretle' }}">
+              {{ icon("check", 14) }}
+            </button>
+          </form>
+
+          <div class="task-main">
+            <a class="task-title" href="{{ url_for('tasks.edit_task', task_id=task.id) }}">{{ task.title }}</a>
+            {% if task.description %}<p class="task-desc">{{ task.description }}</p>{% endif %}
+          </div>
+
+          <div class="task-meta">
+            {{ priority_pill(task.priority) }}
+            {{ due_chip(task) }}
+          </div>
+
+          <div class="task-actions">
+            <a class="icon-btn" href="{{ url_for('tasks.edit_task', task_id=task.id) }}" title="Düzenle">{{ icon("edit", 16) }}</a>
+            <form method="post" action="{{ url_for('tasks.delete_task', task_id=task.id) }}"
+                  data-confirm="“{{ task.title }}” silinsin mi?">
+              <button class="icon-btn danger" type="submit" title="Sil">{{ icon("trash", 16) }}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">
+      <span class="empty-icon">{{ icon("inbox", 28) }}</span>
+      {% if search or status != "tumu" %}
+        <h3>Sonuç yok</h3>
+        <p class="muted">Bu filtreye uyan bir görev bulunamadı.</p>
+        <a class="btn btn-ghost" href="{{ url_for('tasks.list_tasks') }}">Filtreyi temizle</a>
+      {% else %}
+        <h3>Liste boş</h3>
+        <p class="muted">İlk görevini ekleyerek başla.</p>
+        <a class="btn btn-primary" href="{{ url_for('tasks.create_task') }}">{{ icon("plus") }} Görev ekle</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input_field %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{# Aynı şablon hem "Yeni görev" hem "Düzenle" sayfası için kullanılıyor #}
+{% block content %}
+<a class="back-link" href="{{ url_for('tasks.list_tasks') }}">{{ icon("arrow-left", 16) }} Görevlere dön</a>
+
+<header class="page-header">
+  <div>
+    <h1>{{ page_title }}</h1>
+    <p class="muted">Başlık zorunlu, diğer alanlar isteğe bağlı.</p>
+  </div>
+</header>
+
+<form method="post" class="panel form-panel">
+  {{ input_field("title", "Başlık", value=task.title, required=true,
+                 placeholder="Ör. Sunum slaytlarını bitir", autofocus=not task.title) }}
+
+  <div class="field">
+    <label for="description">Açıklama</label>
+    <textarea id="description" name="description" rows="4"
+              placeholder="Notlar, bağlantılar, alt adımlar...">{{ task.description or "" }}</textarea>
+  </div>
+
+  <div class="form-grid">
+    <fieldset class="field">
+      <legend>Öncelik</legend>
+      <div class="radio-group">
+        {% for key, label in priorities.items() %}
+          <label class="radio-pill pill-{{ key }}">
+            <input type="radio" name="priority" value="{{ key }}"
+                   {% if (task.priority or "medium") == key %}checked{% endif %}>
+            <span><i class="dot"></i>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    {{ input_field("due_date", "Son tarih", type="date",
+                   value=task.due_date.isoformat() if task.due_date else "") }}
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('tasks.list_tasks') }}">Vazgeç</a>
+    <button class="btn btn-primary" type="submit">{{ button }}</button>
+  </div>
+</form>
+{% endblock %}

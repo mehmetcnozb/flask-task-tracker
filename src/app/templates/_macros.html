@@ -1,0 +1,24 @@
+{# Jinja2 makroları: şablonlardaki tekrar eden HTML parçaları için "fonksiyonlar" #}
+
+{% macro input_field(name, label, type="text", value="", required=false, placeholder="", autofocus=false) %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <input type="{{ type }}" id="{{ name }}" name="{{ name }}" placeholder="{{ placeholder }}"
+           value="{{ value if value is not none else '' }}"
+           {% if required %}required{% endif %} {% if autofocus %}autofocus{% endif %}>
+  </div>
+{% endmacro %}
+
+{% macro priority_pill(priority) %}
+  <span class="pill pill-{{ priority }}"><i class="dot"></i>{{ priority | oncelik }}</span>
+{% endmacro %}
+
+{% macro due_chip(task) %}
+  {% if task.due_date %}
+    <span class="chip-date {% if task.is_overdue %}late{% elif not task.is_done and task.due_date == today %}soon{% endif %}"
+          title="Son tarih: {{ task.due_date | tarih }}">
+      {{ icon("calendar", 14) }}
+      {{ task.due_date | tarih if task.is_done else task.due_date | kalan_sure }}
+    </span>
+  {% endif %}
+{% endmacro %}

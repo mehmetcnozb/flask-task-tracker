@@ -1,0 +1,18 @@
+{# Giriş ve kayıt sayfalarının sol tarafı: iki sayfada da aynı, bu yüzden include ediliyor #}
+<section class="auth-aside">
+  <a class="brand" href="{{ url_for('main.index') }}">
+    <span class="brand-mark">{{ icon("check", 16) }}</span>
+    <span>Görev Takip</span>
+  </a>
+
+  <div class="auth-pitch">
+    <h2>Ne yapacağını bil,<br>ne zaman yapacağını unutma.</h2>
+    <ul>
+      <li>{{ icon("flag", 16) }} Görevlere öncelik ver</li>
+      <li>{{ icon("calendar", 16) }} Son tarihi yaklaşanları gör</li>
+      <li>{{ icon("done", 16) }} Bitirdiklerini işaretle</li>
+    </ul>
+  </div>
+
+  <p class="auth-foot">Web Programlama · Flask projesi</p>
+</section>

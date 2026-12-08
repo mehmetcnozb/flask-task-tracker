@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Görev Takip{% endblock %} · Görev Takip</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% set durum = request.args.get("durum", "tumu") %}
+
+{% if g.user %}
+  {# ---- Giriş yapmış kullanıcı: kenar menülü uygulama düzeni ---- #}
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark">{{ icon("check", 16) }}</span>
+        <span>Görev Takip</span>
+      </a>
+
+      <nav class="side-nav">
+        <span class="side-label">Görevler</span>
+        {% for key, label, ico in [("tumu", "Tüm görevler", "list"),
+                                   ("acik", "Açık", "inbox"),
+                                   ("bitti", "Tamamlanan", "done")] %}
+          <a href="{{ url_for('tasks.list_tasks', durum=key) }}"
+             class="{% if request.endpoint == 'tasks.list_tasks' and durum == key %}active{% endif %}">
+            {{ icon(ico) }} <span>{{ label }}</span>
+            <span class="count">{{ nav_counts[key] }}</span>
+          </a>
+        {% endfor %}
+        <a href="{{ url_for('tasks.create_task') }}"
+           class="{% if request.endpoint == 'tasks.create_task' %}active{% endif %}">
+          {{ icon("plus") }} <span>Yeni görev</span>
+        </a>
+
+        <span class="side-label">Geliştirici</span>
+        <a href="{{ url_for('api.get_tasks') }}" target="_blank">{{ icon("code") }} <span>JSON API</span></a>
+      </nav>
+
+      <div class="side-user">
+        <span class="avatar">{{ g.user.username[0] | upper }}</span>
+        <div class="side-user-name">
+          <strong>{{ g.user.username }}</strong>
+          <small>Giriş yapıldı</small>
+        </div>
+        <a class="icon-btn on-dark" href="{{ url_for('auth.logout') }}" title="Çıkış yap">{{ icon("logout") }}</a>
+      </div>
+    </aside>
+
+    <main class="main">
+{% else %}
+  {# ---- Ziyaretçi: sade üst menü ---- #}
+  {% block public_header %}
+  <header class="topbar">
+    <a class="brand dark" href="{{ url_for('main.index') }}">
+      <span class="brand-mark">{{ icon("check", 16) }}</span>
+      <span>Görev Takip</span>
+    </a>
+    <nav>
+      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Giriş yap</a>
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Kayıt ol</a>
+    </nav>
+  </header>
+  {% endblock %}
+  <main class="public">
+{% endif %}
+
+    {# Flash mesajları: bir önceki istekte flash() ile eklenenler burada bir kez gösterilir #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">
+              <span>{{ message }}</span>
+              <button class="flash-close" type="button" aria-label="Kapat">{{ icon("x", 16) }}</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+{% if g.user %}</div>{% endif %}
+</body>
+</html>
